@@ -12,6 +12,14 @@ cookies. Requesting [user credentials](http://www.w3.org/TR/cors/#user-credentia
 The app can be configured to require a header for proxying a request, for example to avoid
 a direct visit from the browser.
 
+## Running the media proxy
+
+Use Node.js 22.23.4 and npm. Install with `npm install` and run `node server.js`.
+The bundled server accepts public HTTP on port 80 and HTTPS on port 443.
+It checks redirects and DNS answers before connecting. Media requests can use
+`host:443/path` and byte ranges. Private destinations return HTTP 403.
+Use `npm run lint` and `npm test` to check changes.
+
 ## Example
 
 ```javascript
@@ -93,6 +101,9 @@ proxy requests. The following options are supported:
   If the return value is void, a direct request is sent. The default implementation is
   [`proxy-from-env`](https://github.com/Rob--W/proxy-from-env), which respects the standard proxy
   environment variables (e.g. `https_proxy`, `no_proxy`, etc.).  
+* boolean `publicDestinationsOnly` - Restrict outbound requests to public HTTP on port 80 and
+  HTTPS on port 443, including redirects. Connections use the checked DNS addresses directly
+  and verify HTTPS certificates. The bundled `server.js` enables this option.
 * array of strings `originBlacklist` - If set, requests whose origin is listed are blocked.  
   Example: `['https://bad.example.com', 'http://bad.example.com']`
 * array of strings `originWhitelist` - If set, requests whose origin is not listed are blocked.  

@@ -450,6 +450,10 @@ describe('Proxy errors', function() {
     }
 
     var errorMessage = 'RangeError [ERR_HTTP_INVALID_STATUS_CODE]: Invalid status code: 0';
+    // Node 22 rejects the malformed origin status in its HTTP parser first.
+    if (parseInt(process.versions.node, 10) >= 22) {
+      errorMessage = 'Error: Parse Error: Invalid status code';
+    }
     if (parseInt(process.versions.node, 10) < 9) {
       errorMessage = 'RangeError: Invalid status code: 0';
     }
