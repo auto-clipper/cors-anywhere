@@ -90,6 +90,24 @@ describe('Public destinations', function() {
     });
   });
 
+  it('keeps credentials out of cross-origin media redirects', function(done) {
+    nock('https://video.example.com')
+      .get('/file')
+      .reply(302, '', {Location: 'https://cdn.example.com/part'});
+    nock('https://cdn.example.com')
+      .get('/part')
+      .reply(function() {
+        var headers = this.req.headers;
+        return [headers.authorization || headers.cookie || headers['proxy-authorization'] ? 400 : 200, 'ok'];
+      });
+    request(createServer({publicDestinationsOnly: true}))
+      .get('/video.example.com:443/file')
+      .set('Authorization', 'test-value')
+      .set('Proxy-Authorization', 'test-value')
+      .set('Cookie', 'example=value')
+      .expect(200, 'ok', done);
+  });
+
   it('rejects a nonpublic redirect before contacting the next host', function(done) {
     var upstream = nock('https://images.example.com')
       .get('/redirect')
